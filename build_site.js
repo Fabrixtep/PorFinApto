@@ -2,6 +2,9 @@
    Uso: node build_site.js   (después de python3 build_web.py, que genera web/app/) */
 const fs = require("fs"), path = require("path"), vm = require("vm"), crypto = require("crypto");
 const D = __dirname, W = path.join(D, "web"), S = path.join(D, "site");
+/* Validación del banco antes de generar: si falla, no se publica nada. */
+try { require("child_process").execFileSync(process.execPath, [path.join(D, "validar-banco.js")], { stdio: "inherit" }); }
+catch (e) { console.error("Banco de preguntas no válido; generación detenida."); process.exit(1); }
 const cfg = JSON.parse(fs.readFileSync(path.join(S, "site.json"), "utf8"));
 const BASE = (cfg.domain ? `https://${cfg.domain}/` : cfg.base).replace(/\/?$/, "/");
 const BASEPATH = new URL(BASE).pathname; // "/PorFinApto/" o "/"
