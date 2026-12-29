@@ -48,7 +48,7 @@ function cta(perm, depth) {
   const P = PERMITS[perm];
   const href = `${depth}app/${P ? "?p=" + perm : ""}`;
   const what = P ? `el teórico del permiso ${P.l}` : "el teórico de tu permiso";
-  return `<div class="cta-box" style="margin-bottom:12px"><h2>Mini-guía gratuita: 7 errores que te suspenden el teórico</h2><p>Los fallos que más se repiten en el examen y cómo evitarlos, en una guía corta y gratuita.</p><a class="btn" href="https://fabritzio.gumroad.com/l/qhprs" rel="noopener">Descargar gratis</a></div><div class="cta-box"><h2>Practica con el método completo</h2><p>Diagnóstico con las preguntas que más se fallan, tus fallos de vuelta cuando estás a punto de olvidarlos y por qué fallas. Gratis y sin registro, para ${esc(what)}.</p><a class="btn" href="${href}">Empezar el test</a></div>`;
+  return `<div class="cta-box" style="margin-bottom:12px"><h2>Mini-guía gratuita: 7 errores que te suspenden el teórico</h2><p>Los fallos que más se repiten en el examen y cómo evitarlos, en una guía corta y gratuita.</p><a class="btn" href="${depth}mini-guia.html" rel="noopener">Descargar gratis</a></div><div class="cta-box"><h2>Practica con el método completo</h2><p>Diagnóstico con las preguntas que más se fallan, tus fallos de vuelta cuando estás a punto de olvidarlos y por qué fallas. Gratis y sin registro, para ${esc(what)}.</p><a class="btn" href="${href}">Empezar el test</a></div>`;
 }
 
 /* ---- Plantilla ---- */
@@ -362,6 +362,9 @@ for (const k of Object.keys(lastmod)) if (k !== "app/" && !OUT[k]) delete lastmo
 fs.writeFileSync(LMF, JSON.stringify(lastmod, null, 1) + "\n");
 const urls = ["", "test/", "guia/", "app/", ...Object.keys(OUT).filter(r => OUT[r].inSitemap && !["", "test/", "guia/"].includes(r))];
 fs.writeFileSync(path.join(W, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${BASE}${u}</loc>${lastmod[u] ? `<lastmod>${lastmod[u].d}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
+
+/* Redirección a la mini-guía gratuita (dominio propio en los enlaces) */
+fs.writeFileSync(path.join(W, "mini-guia.html"), `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Mini-guía gratuita | Por Fin Apto</title><meta http-equiv="refresh" content="0;url=https://fabritzio.gumroad.com/l/qhprs"></head><body><p>Redirigiendo a la mini-guía gratuita… <a href="https://fabritzio.gumroad.com/l/qhprs">Continuar</a></p></body></html>\n`);
 
 /* ---- Archivos técnicos ---- */
 fs.writeFileSync(path.join(W, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
