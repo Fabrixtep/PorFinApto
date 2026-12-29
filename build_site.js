@@ -48,12 +48,13 @@ function cta(perm, depth) {
   const P = PERMITS[perm];
   const href = `${depth}app/${P ? "?p=" + perm : ""}`;
   const what = P ? `el teórico del permiso ${P.l}` : "el teórico de tu permiso";
-  return `<div class="cta-box"><h2>Practica con el método completo</h2><p>Diagnóstico con las preguntas que más se fallan, tus fallos de vuelta cuando estás a punto de olvidarlos y por qué fallas. Gratis y sin registro, para ${esc(what)}.</p><a class="btn" href="${href}">Empezar el test</a></div>`;
+  return `<div class="cta-box" style="margin-bottom:12px"><h2>Mini-guía gratuita: 7 errores que te suspenden el teórico</h2><p>Los fallos que más se repiten en el examen y cómo evitarlos, en una guía corta y gratuita.</p><a class="btn" href="https://fabritzio.gumroad.com/l/qhprs" rel="noopener">Descargar gratis</a></div><div class="cta-box"><h2>Practica con el método completo</h2><p>Diagnóstico con las preguntas que más se fallan, tus fallos de vuelta cuando estás a punto de olvidarlos y por qué fallas. Gratis y sin registro, para ${esc(what)}.</p><a class="btn" href="${href}">Empezar el test</a></div>`;
 }
 
 /* ---- Plantilla ---- */
 function page({ title, desc, rel, body, depth = "", type = "website", noindex = false, head = "" }) {
   const url = BASE + rel;
+  const umamiHead = cfg.umami_website_id && !noindex ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(cfg.umami_website_id)}"></script>\n` : "";
   const adsHead = ADS && !noindex ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense_client)}" crossorigin="anonymous"></script>\n` : "";
   const legal = [`<a href="${depth}privacidad.html">Privacidad</a>`];
   if (cfg.titular) legal.push(`<a href="${depth}aviso-legal.html">Aviso legal</a>`);
@@ -78,7 +79,7 @@ ${noindex ? '<meta name="robots" content="noindex">\n' : `<link rel="canonical" 
 <link rel="icon" href="${depth}icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="${depth}icons/apple-touch-icon.png">
 <link rel="stylesheet" href="${depth}site.css">
-${head}${adsHead}</head>
+${head}${umamiHead}${adsHead}</head>
 <body>
 <header class="top"><div class="wrap top-in">
 <a class="brand" href="${depth || "./"}" aria-label="Por Fin Apto, inicio"><span class="brand-in"><span class="l" aria-hidden="true">L</span><b>Por fin apto</b></span></a>
@@ -295,6 +296,7 @@ legalPage("sobre.html", "Sobre Por Fin Apto", "Qué es Por Fin Apto, cómo se ha
 <p class="lead">Por Fin Apto nace de una idea sencilla: la mayoría de la gente suspende el teórico no por falta de tests, sino porque nadie le explica por qué falla.</p>
 <h2>Qué es</h2><p>Una herramienta gratuita para preparar el examen teórico de cualquier permiso de conducir en España. Combina tests con el formato real del examen, un diagnóstico de tus errores, repetición espaciada de las preguntas que fallas y guías explicadas.</p>
 <h2>Cómo se hacen las preguntas</h2><p>Las ${NQ} preguntas son propias. Se redactan a partir de la normativa publicada (Reglamento General de Circulación, Reglamento General de Conductores, Reglamento General de Vehículos, Ley de Tráfico y, para camión y autobús, el Reglamento (CE) 561/2006), incluida la reforma en vigor desde el 1 de octubre de 2026 (Real Decreto 518/2026). No se copian preguntas de otras plataformas ni del banco de la DGT, que no es público.</p>
+<h2>Autoría y fuentes</h2><p>Por Fin Apto es un proyecto personal e independiente, creado y mantenido por su autor a partir de su propia experiencia preparando el teórico. Las guías citan la normativa vigente (BOE) y la información pública de la DGT; la fecha de revisión de cada guía consta en la propia página. Última revisión general: diciembre de 2026.</p>
 <h2>Lo que no es</h2><p>No es una web oficial. No está afiliada a la Dirección General de Tráfico ni a ningún organismo público. Para cualquier trámite o información oficial, consulta <a href="https://www.dgt.es" rel="noopener">dgt.es</a>.</p>
 <h2>¿Has visto un error?</h2><p>Las normas cambian y cualquier error es importante.${cfg.email ? ` Escríbenos a <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a> indicando la pregunta y lo corregiremos.` : ""}</p>`);
 
@@ -320,10 +322,11 @@ const privAds = ADS ? `
 <p>Actualmente esta web no muestra publicidad ni usa cookies de terceros. Si en el futuro se incorporan anuncios, esta política se actualizará y se te pedirá el consentimiento antes de usar cookies publicitarias.</p>`;
 legalPage("privacidad.html", "Política de privacidad", "Qué datos usa Por Fin Apto y cómo se guardan.", `
 <h2>Tu progreso se queda en tu dispositivo</h2>
-<p>El test no requiere registro. Tus respuestas, tu progreso, el permiso elegido y la fecha de examen que indiques se guardan únicamente en el almacenamiento local de tu navegador. No se envían a ningún servidor y nadie más puede verlos. Si borras los datos del navegador o pulsas «Empezar de cero», se eliminan.</p>
+<p>El test no requiere registro. Tus respuestas, tu progreso, el permiso elegido y la fecha de examen que indiques se guardan únicamente en el almacenamiento local de tu navegador. No se envían a ningún servidor y nadie más puede verlos. Si borras los datos del navegador o pulsas «Empezar de cero», se eliminan. Puedes exportar tu progreso a un archivo desde el pie de la app e importarlo en otro dispositivo; ese archivo lo guardas tú y no pasa por ningún servidor.</p>
 <h2>Alojamiento</h2>
 <p>La web se sirve desde GitHub Pages. Como cualquier servidor web, el proveedor de alojamiento puede registrar datos técnicos de las visitas (como la dirección IP) por motivos de seguridad. Por Fin Apto no tiene acceso a esos registros ni los usa.</p>
 ${privAds}
+${cfg.umami_website_id ? `<h2>Analítica sin cookies</h2><p>Usamos Umami, una herramienta de analítica que no usa cookies ni identifica a las personas: solo cuenta visitas y páginas vistas de forma agregada.</p>` : ""}
 <h2>Menores</h2>
 <p>El permiso AM puede obtenerse desde los 15 años. El test puede usarse sin facilitar ningún dato personal.</p>
 ${cfg.email ? `<h2>Contacto</h2><p>Para cualquier cuestión sobre privacidad: <a href="mailto:${esc(cfg.email)}">${esc(cfg.email)}</a>.</p>` : ""}`);

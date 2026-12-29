@@ -26,8 +26,12 @@ man={"name":"Por Fin Apto · Teórico de conducir","short_name":"Por Fin Apto","
  "background_color":"#F1F3F5","theme_color":"#0B4EA2","categories":["education"],
  "icons":[{"src":"../icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"../icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"../icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
 (W/'manifest.webmanifest').write_text(json.dumps(man,ensure_ascii=False,indent=2))
-assets=["./","index.html","manifest.webmanifest","../privacidad.html","../icons/icon-192.png","../icons/icon-512.png","../icons/maskable-512.png","../icons/apple-touch-icon.png"]+[f"../fonts/{f}.woff2" for _,_,f in FONTS]
-sw=f"""const V = "pfa-v4";
+import shutil
+VIDSRC=d/'videos'; VIDDST=W/'videos'; VIDDST.mkdir(parents=True, exist_ok=True)
+vidfiles=sorted(p.name for p in VIDSRC.glob('*.b64.txt')) if VIDSRC.exists() else []
+for n in vidfiles: shutil.copyfile(VIDSRC/n, VIDDST/n)
+assets=["./","index.html","manifest.webmanifest","../privacidad.html","../icons/icon-192.png","../icons/icon-512.png","../icons/maskable-512.png","../icons/apple-touch-icon.png"]+[f"../fonts/{f}.woff2" for _,_,f in FONTS]+["videos/"+n for n in vidfiles]
+sw=f"""const V = "pfa-v5";
 const ASSETS = {json.dumps(assets)};
 self.addEventListener("install", e => {{ e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); }});
 self.addEventListener("activate", e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});

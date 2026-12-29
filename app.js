@@ -260,6 +260,31 @@ function optsHTML(q, it, reveal) {
     return `<button class="${cls}" data-act="pick" data-pos="${pos}" ${reveal ? "disabled" : ""} aria-pressed="${pos === it.sel}"><span class="let">${LET[pos]}</span><span class="otx">${esc(q.o[orig])}</span></button>`;
   }).join("")}</div>`;
 }
+/* Vídeos 3D (variante A): viajan como texto base64 en videos/ y se decodifican a Blob.
+   Si la carga falla (versión de un solo archivo, sin red y sin caché), se usa la escena SVG. */
+const VIDEO_FILES = { vid1: "vid1-pelota", vid2: "vid2-bus", vid3: "vid3-puerta", vid4: "vid4-ciclista", vid5: "vid5-retencion", vid6: "vid6-emergencia", vid7: "vid7-paso" };
+const vidCache = {};
+async function videoURL(id) {
+  if (vidCache[id]) return vidCache[id];
+  const res = await fetch("videos/" + VIDEO_FILES[id] + ".b64.txt");
+  if (!res.ok) throw new Error("video " + res.status);
+  const b64 = (await res.text()).replace(/\s+/g, "");
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return vidCache[id] = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" }));
+}
+function playVideo3D(host, q, onEnd) {
+  let stopped = false;
+  videoURL(q.id).then(url => {
+    if (stopped) return;
+    host.innerHTML = `<video class="vid3d" src="${url}" playsinline muted preload="auto" aria-label="Vídeo de percepción del riesgo"></video>`;
+    const v = host.querySelector("video");
+    v.addEventListener("ended", () => { if (!stopped) { stopped = true; onEnd && onEnd(); } });
+    v.addEventListener("error", () => { if (!stopped) { stopped = true; playScene(host, q.scene, onEnd); } });
+    const p = v.play(); if (p) p.catch(() => { if (!stopped) { stopped = true; playScene(host, q.scene, onEnd); } });
+  }).catch(() => { if (!stopped) { stopped = true; playScene(host, q.scene, onEnd); } });
+  return () => { stopped = true; const v = host.querySelector("video"); if (v) v.pause(); };
+}
 function videoHTML(q, it) {
   const left = 3 - it.views;
   const poster = sceneMarkup(q.scene, SCENES[q.scene].poster);
@@ -545,8 +570,38 @@ function homeHTML() {
 }
 function kindName(t) { return { diag: `Diagnóstico ${t.n}`, sim: "Simulacro", repaso: "Repaso", cifras: "Cifras", nov: "Novedades", riesgo: "Riesgo", tema: "Tema", trampa: "Trampa" }[t.kind] || t.kind; }
 let resetArm = false;
+function exportProgress() {
+  const payload = JSON.stringify({ app: "porfinapto", kind: "progreso", exportedAt: new Date().toISOString(), data: S }, null, 1);
+  const blob = new Blob([payload], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "porfinapto-progreso-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("Progreso exportado. Guárdalo donde no lo pierdas.");
+}
+function importProgress(file) {
+  const rd = new FileReader();
+  rd.onload = () => {
+    let o = null;
+    try { o = JSON.parse(rd.result); } catch (e) {}
+    const data = o && o.app === "porfinapto" && o.data ? o.data : o;
+    if (!data || data.v !== 1 || typeof data.q !== "object" || !Array.isArray(data.tests)) { toast("Ese archivo no es un progreso de Por Fin Apto."); return; }
+    const nQ = Object.keys(data.q).length, nT = data.tests.length;
+    if (!confirm(`Importar este progreso (${nT} tests, ${nQ} preguntas respondidas)? Sustituirá el progreso actual de este dispositivo.`)) return;
+    S = migrate(JSON.parse(JSON.stringify(data)));
+    save();
+    VIEW = S.perm ? "home" : "perm";
+    go(VIEW);
+    toast("Progreso importado. Como si nunca te hubieras ido.");
+  };
+  rd.onerror = () => toast("No pude leer ese archivo.");
+  rd.readAsText(file);
+}
 function footHTML() {
-  return `<footer class="foot"><p id="sync">${syncText()}</p>${S.tests.length || Object.keys(S.q).length ? `<button class="link" data-act="reset">${resetArm ? "Pulsa otra vez: se borra el progreso de todos los permisos" : "Empezar de cero"}</button>` : ""}
+  return `<footer class="foot"><p id="sync">${syncText()}</p>
+    <div class="foot-acts"><button class="link" data-act="export">Exportar progreso</button><button class="link" data-act="import">Importar progreso</button><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+    ${S.tests.length || Object.keys(S.q).length ? `<button class="link" data-act="reset">${resetArm ? "Pulsa otra vez: se borra el progreso de todos los permisos" : "Empezar de cero"}</button>` : ""}
     <p class="disc">App no oficial. No está afiliada a la DGT ni a ningún organismo público. Información oficial en <a href="https://www.dgt.es" target="_blank" rel="noopener">dgt.es</a>${WEB ? ` · <a href="../guia/">Guías</a> · <a href="../privacidad.html">Privacidad</a>` : ""}</p></footer>`;
 }
 function testsHTML() {
@@ -689,7 +744,7 @@ document.addEventListener("click", e => {
       const cover = $(".vidcover"); if (cover) cover.remove();
       const vb = $(".vidbar"); if (vb) vb.innerHTML = `<span>Reproduciendo…</span>`;
       stopVideo();
-      stopVid = playScene(host, q.scene, () => { stopVid = null; it.views++; renderRun(); });
+      stopVid = playVideo3D(host, q, () => { stopVid = null; it.views++; renderRun(); });
       break;
     }
     case "amb-next": { const d = dueList().filter(x => x !== AMB.id); AMB = null; if (d.length) openAmbush(d[0]); else closeModal(); break; }
@@ -703,6 +758,8 @@ document.addEventListener("click", e => {
     }
     case "setb": S.perm = PENDING; S.hasB = b.dataset.v === "1"; S.ex = ""; PENDING = null; curX(); save(); go("home"); break;
     case "setex": S.ex = b.dataset.x; save(); renderView(); break;
+    case "export": exportProgress(); break;
+    case "import": { const f = $("#impFile"); if (f) f.click(); break; }
     case "reset":
       if (!resetArm) { resetArm = true; renderView(); setTimeout(() => { if (resetArm) { resetArm = false; renderView(); } }, 4000); }
       else { resetArm = false; S = blank(); save(); go("perm"); toast("Progreso borrado. Desde cero."); }
@@ -719,6 +776,7 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft" && RUN.fb === "end") goto(RUN.i - 1);
 });
 document.addEventListener("change", e => {
+  if (e.target.id === "impFile" && e.target.files && e.target.files[0]) { importProgress(e.target.files[0]); e.target.value = ""; return; }
   if (e.target.id === "examDate") { if (!S.dates) S.dates = {}; S.dates[curX()] = e.target.value || ""; save(); const c = $("#countdown"); if (c) c.innerHTML = countdownHTML(); }
 });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") maybeAmbush("tab"); });
