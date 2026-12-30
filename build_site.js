@@ -364,7 +364,7 @@ const urls = ["", "test/", "guia/", "app/", ...Object.keys(OUT).filter(r => OUT[
 fs.writeFileSync(path.join(W, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${BASE}${u}</loc>${lastmod[u] ? `<lastmod>${lastmod[u].d}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
 
 /* Redirección a la mini-guía gratuita (dominio propio en los enlaces) */
-fs.writeFileSync(path.join(W, "mini-guia.html"), `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Mini-guía gratuita | Por Fin Apto</title><meta http-equiv="refresh" content="0;url=https://fabritzio.gumroad.com/l/qhprs"></head><body><p>Redirigiendo a la mini-guía gratuita… <a href="https://fabritzio.gumroad.com/l/qhprs">Continuar</a></p></body></html>\n`);
+fs.writeFileSync(path.join(W, "mini-guia.html"), `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Mini-guía gratuita | Por Fin Apto</title><meta http-equiv="refresh" content="0;url=https://porfinapto.gumroad.com/l/qhprs"></head><body><p>Redirigiendo a la mini-guía gratuita… <a href="https://porfinapto.gumroad.com/l/qhprs">Continuar</a></p></body></html>\n`);
 
 /* ---- Archivos técnicos ---- */
 fs.writeFileSync(path.join(W, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
